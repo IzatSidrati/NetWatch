@@ -7,19 +7,14 @@ import '../../../data/datasources/admob_service.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/adaptive_container.dart';
 
-/// Dedicated upgrade screen for "NetWatch Pro (Remove Ads & Custom Themes)".
-class ProUpgradeScreen extends ConsumerStatefulWidget {
+/// NetWatch Pro screen (v1.0 Play Store–compliant Rewarded Ad unlock flow).
+/// Users can unlock Custom Telemetry Themes and an ad-free experience by
+/// watching a short rewarded video ad.
+class ProUpgradeScreen extends ConsumerWidget {
   const ProUpgradeScreen({super.key});
 
   @override
-  ConsumerState<ProUpgradeScreen> createState() => _ProUpgradeScreenState();
-}
-
-class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
-  int _selectedPlan = 1; // 0 = Monthly, 1 = Lifetime
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final settings = ref.watch(settingsProvider);
 
@@ -38,7 +33,7 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                 gradient: LinearGradient(
                   colors: [
                     theme.colorScheme.primary,
-                    theme.colorScheme.tertiary,
+                    theme.colorScheme.secondary,
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -53,7 +48,7 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'Upgrade to NetWatch Pro',
+                    'Unlock NetWatch Pro',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white,
@@ -63,10 +58,10 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Zero ads, exclusive telemetry color palettes, and unlimited speed test analytics.',
+                    'Watch one short sponsored video to unlock all custom telemetry themes and an ad-free experience.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withOpacity(0.92),
                       fontSize: 14,
                     ),
                   ),
@@ -85,14 +80,14 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                       icon: Icons.block_rounded,
                       title: '100% Ad-Free Experience',
                       subtitle:
-                          'Clean, distraction-free dashboard across all platforms.',
+                          'Clean, distraction-free dashboard across all tabs.',
                     ),
                     SizedBox(height: 14),
                     _FeatureRow(
                       icon: Icons.palette_rounded,
                       title: 'Custom Telemetry Themes',
                       subtitle:
-                          'Unlock Cyber Violet, Ocean Cyan, and Sunset Amber palettes.',
+                          'Unlock Emerald Telemetry, Cyber Violet, and Sunset Amber palettes.',
                     ),
                     SizedBox(height: 14),
                     _FeatureRow(
@@ -129,11 +124,12 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                           child: const Icon(Icons.color_lens_rounded,
                               color: Colors.white, size: 18),
                         ),
-                        title: Text(p.name,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600)),
+                        title: Text(
+                          p.name,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         subtitle: Text(p.subtitle),
-                        trailing: settings.isProUnlocked
+                        trailing: settings.isProUnlocked || !p.isProOnly
                             ? Radio<String>(
                                 value: p.id,
                                 groupValue: settings.proThemeId,
@@ -145,10 +141,8 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                                   }
                                 },
                               )
-                            : Icon(
-                                p.isProOnly
-                                    ? Icons.lock_outline_rounded
-                                    : Icons.check_circle_outline_rounded,
+                            : const Icon(
+                                Icons.lock_outline_rounded,
                                 size: 20,
                               ),
                       ),
@@ -166,51 +160,7 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                 label: const Text('NetWatch Pro is Active'),
               )
             else ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: _PlanCard(
-                      title: 'Monthly',
-                      price: '\$1.99 / mo',
-                      badge: 'Flexible',
-                      selected: _selectedPlan == 0,
-                      onTap: () => setState(() => _selectedPlan = 0),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _PlanCard(
-                      title: 'Lifetime',
-                      price: '\$6.99 once',
-                      badge: 'Best Value',
-                      selected: _selectedPlan == 1,
-                      onTap: () => setState(() => _selectedPlan = 1),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              FilledButton(
-                onPressed: () async {
-                  await ref.read(settingsProvider.notifier).unlockPro();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Welcome to NetWatch Pro! Custom themes unlocked.',
-                        ),
-                      ),
-                    );
-                  }
-                },
-                child: Text(
-                  _selectedPlan == 1
-                      ? 'Unlock Lifetime Pro — \$6.99'
-                      : 'Subscribe Monthly — \$1.99/mo',
-                ),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
+              FilledButton.icon(
                 onPressed: () async {
                   if (!AdMobConstants.isSupportedPlatform) {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -232,27 +182,23 @@ class _ProUpgradeScreenState extends ConsumerState<ProUpgradeScreen> {
                       SnackBar(
                         content: Text(
                           shown
-                              ? 'Reward earned! Custom Pro Themes unlocked.'
+                              ? 'Reward earned! NetWatch Pro unlocked.'
                               : 'Ad is loading, please try again in a moment.',
                         ),
                       ),
                     );
                   }
                 },
-                icon: const Icon(Icons.play_circle_outline_rounded),
-                label: const Text('Watch Video Ad to Unlock Pro Themes'),
+                icon: const Icon(Icons.play_circle_filled_rounded),
+                label: const Text('Watch Video Ad to Unlock Pro Free'),
               ),
-              const SizedBox(height: 6),
-              TextButton(
-                onPressed: () async {
-                  await ref.read(settingsProvider.notifier).unlockPro();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Pro purchase restored.')),
-                    );
-                  }
-                },
-                child: const Text('Restore Purchases'),
+              const SizedBox(height: 10),
+              Text(
+                'Free to unlock via a short sponsored video · No payment required.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ],
@@ -302,81 +248,6 @@ class _FeatureRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({
-    required this.title,
-    required this.price,
-    required this.badge,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String title;
-  final String price;
-  final String badge;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: selected
-              ? theme.colorScheme.primaryContainer.withOpacity(0.45)
-              : theme.cardTheme.color,
-          border: Border.all(
-            color: selected
-                ? theme.colorScheme.primary
-                : theme.colorScheme.outlineVariant.withOpacity(0.5),
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.14),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                badge,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              price,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
