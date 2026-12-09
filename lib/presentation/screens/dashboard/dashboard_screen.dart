@@ -106,10 +106,10 @@ class DashboardScreen extends ConsumerWidget {
                   color: theme.colorScheme.secondary,
                 )
               else
-                _StatusChip(
+                const _StatusChip(
                   icon: Icons.verified_rounded,
                   label: 'PRO',
-                  color: const Color(0xFFF59E0B),
+                  color: Color(0xFFF59E0B),
                 ),
             ],
           ),

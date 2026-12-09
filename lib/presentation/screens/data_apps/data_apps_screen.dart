@@ -329,7 +329,7 @@ class _AndroidSevenDayChartCard extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    _MiniLegend(color: mobileColor, label: 'Mobile'),
+                    const _MiniLegend(color: mobileColor, label: 'Mobile'),
                     const SizedBox(width: 10),
                     _MiniLegend(color: wifiColor, label: 'Wi-Fi'),
                   ],
