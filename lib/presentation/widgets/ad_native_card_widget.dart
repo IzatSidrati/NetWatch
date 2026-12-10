@@ -97,7 +97,7 @@ class _AdNativeCardWidgetState extends ConsumerState<AdNativeCardWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final isPro = ref.watch(settingsProvider.select((s) => s.isProUnlocked));
+    final isPro = ref.watch(settingsProvider.select((s) => s.isProActive));
     if (isPro || !AdMobConstants.isSupportedPlatform || !_isLoaded || _nativeAd == null) {
       return const SizedBox.shrink();
     }

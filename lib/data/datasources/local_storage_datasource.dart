@@ -27,6 +27,10 @@ class LocalStorageDataSource {
         prefs.getString(AppConstants.keyProThemeId) ?? 'netwatch_pulse';
     final isProUnlocked =
         prefs.getBool(AppConstants.keyIsProUnlocked) ?? false;
+    final proUntilMs = prefs.getInt(AppConstants.keyProUnlockedUntil);
+    final proUnlockedUntil = proUntilMs != null
+        ? DateTime.fromMillisecondsSinceEpoch(proUntilMs)
+        : null;
     final backgroundIndicatorEnabled =
         prefs.getBool(AppConstants.keyBackgroundIndicator) ?? false;
 
@@ -46,6 +50,7 @@ class LocalStorageDataSource {
       themeModeIndex: themeModeIndex,
       proThemeId: proThemeId,
       isProUnlocked: isProUnlocked,
+      proUnlockedUntil: proUnlockedUntil,
       backgroundIndicatorEnabled: backgroundIndicatorEnabled,
       dataCap: dataCap,
     );
@@ -69,6 +74,18 @@ class LocalStorageDataSource {
   Future<void> saveProUnlocked(bool unlocked) async {
     final prefs = await _instance;
     await prefs.setBool(AppConstants.keyIsProUnlocked, unlocked);
+  }
+
+  Future<void> saveProUnlockedUntil(DateTime? until) async {
+    final prefs = await _instance;
+    if (until == null) {
+      await prefs.remove(AppConstants.keyProUnlockedUntil);
+    } else {
+      await prefs.setInt(
+        AppConstants.keyProUnlockedUntil,
+        until.millisecondsSinceEpoch,
+      );
+    }
   }
 
   Future<void> saveBackgroundIndicatorEnabled(bool enabled) async {

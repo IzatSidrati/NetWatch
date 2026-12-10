@@ -18,6 +18,7 @@ class AppConstants {
   static const String keyThemeMode = 'netwatch_theme_mode';
   static const String keyProThemeId = 'netwatch_pro_theme_id';
   static const String keyIsProUnlocked = 'netwatch_is_pro_unlocked';
+  static const String keyProUnlockedUntil = 'netwatch_pro_unlocked_until';
   static const String keyBackgroundIndicator = 'netwatch_bg_indicator';
   static const String keyDataCapConfig = 'netwatch_data_cap_config';
   static const String keySpeedTestHistory = 'netwatch_speed_test_history';

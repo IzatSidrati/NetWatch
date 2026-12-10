@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -56,6 +58,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   final SettingsRepository _settingsRepo;
   final TrafficRepository _trafficRepo;
+  Timer? _proExpiryTimer;
 
   Future<void> _load() async {
     final loaded = await _settingsRepo.loadSettings();
@@ -64,6 +67,27 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       backgroundIndicatorEnabled:
           serviceRunning || loaded.backgroundIndicatorEnabled,
     );
+    _scheduleProExpiryCheck(loaded.proUnlockedUntil);
+  }
+
+  void _scheduleProExpiryCheck(DateTime? until) {
+    _proExpiryTimer?.cancel();
+    if (until == null) return;
+    final remaining = until.difference(DateTime.now());
+    if (remaining.isNegative) {
+      state = state.copyWith(clearProUnlockedUntil: true);
+      return;
+    }
+    _proExpiryTimer = Timer(remaining + const Duration(seconds: 1), () {
+      state = state.copyWith(clearProUnlockedUntil: true);
+      _settingsRepo.saveProUnlockedUntil(null);
+    });
+  }
+
+  @override
+  void dispose() {
+    _proExpiryTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> setSpeedUnit(SpeedUnit unit) async {
@@ -84,14 +108,17 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> selectProTheme(String themeId) async {
     final palette = ProThemePalette.byId(themeId);
-    if (palette.isProOnly && !state.isProUnlocked) return;
+    if (palette.isProOnly && !state.isProActive) return;
     state = state.copyWith(proThemeId: themeId);
     await _settingsRepo.saveProThemeId(themeId);
   }
 
-  Future<void> unlockPro() async {
-    state = state.copyWith(isProUnlocked: true);
-    await _settingsRepo.saveProUnlocked(true);
+  /// Grants a 24-hour ad-free & custom theme Pro pass via Rewarded Video Ad.
+  Future<void> unlockProFor24Hours() async {
+    final until = DateTime.now().add(const Duration(hours: 24));
+    state = state.copyWith(proUnlockedUntil: until);
+    await _settingsRepo.saveProUnlockedUntil(until);
+    _scheduleProExpiryCheck(until);
   }
 
   Future<void> setBackgroundIndicator(bool enabled) async {
@@ -137,7 +164,7 @@ final activeThemeModeProvider = Provider<ThemeMode>((ref) {
 final activePaletteProvider = Provider<ProThemePalette>((ref) {
   final settings = ref.watch(settingsProvider);
   final palette = ProThemePalette.byId(settings.proThemeId);
-  if (palette.isProOnly && !settings.isProUnlocked) {
+  if (palette.isProOnly && !settings.isProActive) {
     return ProThemePalette.all.first;
   }
   return palette;

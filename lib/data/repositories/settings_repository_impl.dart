@@ -27,6 +27,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
       _storage.saveProUnlocked(unlocked);
 
   @override
+  Future<void> saveProUnlockedUntil(DateTime? until) =>
+      _storage.saveProUnlockedUntil(until);
+
+  @override
   Future<void> saveBackgroundIndicatorEnabled(bool enabled) =>
       _storage.saveBackgroundIndicatorEnabled(enabled);
 

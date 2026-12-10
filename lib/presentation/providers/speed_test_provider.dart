@@ -106,8 +106,8 @@ class SpeedTestNotifier extends StateNotifier<SpeedTestState> {
                 .addManualUsage(wifiBytes: progress.bytesTransferred);
           }
 
-          // Show Interstitial Ad on mobile (skipped for Pro users & Web).
-          final isPro = _ref.read(settingsProvider).isProUnlocked;
+          // Show Interstitial Ad on mobile (skipped for active Pro Pass & Web).
+          final isPro = _ref.read(settingsProvider).isProActive;
           await AdMobService.instance
               .showInterstitialIfReady(isProUnlocked: isPro);
         }

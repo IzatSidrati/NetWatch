@@ -99,7 +99,7 @@ class DashboardScreen extends ConsumerWidget {
                 color: palette.downloadAccent,
               ),
               const Spacer(),
-              if (!settings.isProUnlocked)
+              if (!settings.isProActive)
                 _StatusChip(
                   icon: Icons.workspace_premium_outlined,
                   label: 'Free Plan',
@@ -108,7 +108,7 @@ class DashboardScreen extends ConsumerWidget {
               else
                 const _StatusChip(
                   icon: Icons.verified_rounded,
-                  label: 'PRO',
+                  label: 'PRO 24h',
                   color: Color(0xFFF59E0B),
                 ),
             ],

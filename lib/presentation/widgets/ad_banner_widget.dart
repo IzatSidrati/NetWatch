@@ -59,7 +59,7 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final isPro = ref.watch(settingsProvider.select((s) => s.isProUnlocked));
+    final isPro = ref.watch(settingsProvider.select((s) => s.isProActive));
     if (isPro || !AdMobConstants.isSupportedPlatform || !_isLoaded || _bannerAd == null) {
       return const SizedBox.shrink();
     }

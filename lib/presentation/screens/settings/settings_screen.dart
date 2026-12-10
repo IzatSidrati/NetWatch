@@ -32,7 +32,8 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           // NetWatch Pro Banner Card
           _ProPromoCard(
-            isProUnlocked: settings.isProUnlocked,
+            isProActive: settings.isProActive,
+            remainingLabel: settings.proRemainingLabel,
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -326,7 +327,7 @@ class SettingsScreen extends ConsumerWidget {
                     runSpacing: 10,
                     children: ProThemePalette.all.map((p) {
                       final isSelected = settings.proThemeId == p.id;
-                      final locked = p.isProOnly && !settings.isProUnlocked;
+                      final locked = p.isProOnly && !settings.isProActive;
                       return ChoiceChip(
                         selected: isSelected,
                         avatar: CircleAvatar(
@@ -389,7 +390,7 @@ class SettingsScreen extends ConsumerWidget {
                     },
                   ),
                   if (AdMobConstants.isSupportedPlatform &&
-                      !settings.isProUnlocked) ...[
+                      !settings.isProActive) ...[
                     const Divider(height: 8),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -456,11 +457,13 @@ class SettingsScreen extends ConsumerWidget {
 
 class _ProPromoCard extends StatelessWidget {
   const _ProPromoCard({
-    required this.isProUnlocked,
+    required this.isProActive,
+    required this.remainingLabel,
     required this.onTap,
   });
 
-  final bool isProUnlocked;
+  final bool isProActive;
+  final String remainingLabel;
   final VoidCallback onTap;
 
   @override
@@ -502,7 +505,7 @@ class _ProPromoCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isProUnlocked ? 'NetWatch Pro Active' : 'NetWatch Pro',
+                    isProActive ? 'NetWatch Pro Active' : 'NetWatch Pro (24h Pass)',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
@@ -511,9 +514,11 @@ class _ProPromoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    isProUnlocked
-                        ? 'Ads removed · All custom telemetry themes unlocked'
-                        : 'Remove Ads & Unlock Custom Themes',
+                    isProActive
+                        ? (remainingLabel.isNotEmpty
+                            ? 'Ad-free & Pro themes active · $remainingLabel'
+                            : 'Ad-free & custom telemetry themes unlocked')
+                        : 'Watch 1 short video for 24h Ad-Free & Custom Themes',
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.9),
                       fontSize: 13,

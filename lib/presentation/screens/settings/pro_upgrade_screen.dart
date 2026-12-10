@@ -7,9 +7,9 @@ import '../../../data/datasources/admob_service.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/adaptive_container.dart';
 
-/// NetWatch Pro screen (v1.0 Play Store–compliant Rewarded Ad unlock flow).
-/// Users can unlock Custom Telemetry Themes and an ad-free experience by
-/// watching a short rewarded video ad.
+/// NetWatch Pro screen (24-Hour Rewarded Ad Pass).
+/// Clearly informs users that watching 1 short video unlocks an ad-free
+/// experience and all custom telemetry themes for 24 hours.
 class ProUpgradeScreen extends ConsumerWidget {
   const ProUpgradeScreen({super.key});
 
@@ -17,6 +17,8 @@ class ProUpgradeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final settings = ref.watch(settingsProvider);
+    final isProActive = settings.isProActive;
+    final remaining = settings.proRemainingLabel;
 
     return Scaffold(
       appBar: AppBar(
@@ -47,10 +49,12 @@ class ProUpgradeScreen extends ConsumerWidget {
                     color: Colors.white,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Unlock NetWatch Pro',
+                  Text(
+                    isProActive
+                        ? '24-Hour Pro Pass Active'
+                        : 'Unlock 24-Hour Pro Pass',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
@@ -58,7 +62,9 @@ class ProUpgradeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Watch one short sponsored video to unlock all custom telemetry themes and an ad-free experience.',
+                    isProActive && remaining.isNotEmpty
+                        ? 'Enjoy an ad-free dashboard & all custom themes ($remaining).'
+                        : 'Watch 1 short sponsored video to enjoy an ad-free experience and all custom themes for 24 hours.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.92),
@@ -78,23 +84,23 @@ class ProUpgradeScreen extends ConsumerWidget {
                   children: [
                     _FeatureRow(
                       icon: Icons.block_rounded,
-                      title: '100% Ad-Free Experience',
+                      title: '24-Hour Ad-Free Experience',
                       subtitle:
-                          'Clean, distraction-free dashboard across all tabs.',
+                          'Hides all Banner, Native, and Interstitial ads for 24 hours.',
                     ),
                     SizedBox(height: 14),
                     _FeatureRow(
                       icon: Icons.palette_rounded,
                       title: 'Custom Telemetry Themes',
                       subtitle:
-                          'Unlock Emerald Telemetry, Cyber Violet, and Sunset Amber palettes.',
+                          'Unlock Emerald Telemetry, Cyber Violet, and Sunset Amber palettes for 24 hours.',
                     ),
                     SizedBox(height: 14),
                     _FeatureRow(
-                      icon: Icons.speed_rounded,
-                      title: 'Unlimited Speed Test History',
+                      icon: Icons.schedule_rounded,
+                      title: 'Transparent 24-Hour Pass',
                       subtitle:
-                          'Keep detailed historical ping, jitter, and throughput logs.',
+                          'Ads automatically resume after 24 hours. Watch again anytime to renew your pass for free.',
                     ),
                   ],
                 ),
@@ -129,7 +135,7 @@ class ProUpgradeScreen extends ConsumerWidget {
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         subtitle: Text(p.subtitle),
-                        trailing: settings.isProUnlocked || !p.isProOnly
+                        trailing: isProActive || !p.isProOnly
                             ? Radio<String>(
                                 value: p.id,
                                 groupValue: settings.proThemeId,
@@ -153,13 +159,25 @@ class ProUpgradeScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
 
-            if (settings.isProUnlocked)
+            if (isProActive) ...[
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.verified_rounded),
-                label: const Text('NetWatch Pro is Active'),
-              )
-            else ...[
+                label: Text(
+                  remaining.isNotEmpty
+                      ? 'Pro Active ($remaining)'
+                      : 'NetWatch Pro is Active',
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Your 24-hour Pro Pass is active. Standard ads will automatically return once the timer expires.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ] else ...[
               FilledButton.icon(
                 onPressed: () async {
                   if (!AdMobConstants.isSupportedPlatform) {
@@ -174,7 +192,9 @@ class ProUpgradeScreen extends ConsumerWidget {
                   }
                   final shown = await AdMobService.instance.showRewardedAd(
                     onRewardEarned: () async {
-                      await ref.read(settingsProvider.notifier).unlockPro();
+                      await ref
+                          .read(settingsProvider.notifier)
+                          .unlockProFor24Hours();
                     },
                   );
                   if (context.mounted) {
@@ -182,7 +202,7 @@ class ProUpgradeScreen extends ConsumerWidget {
                       SnackBar(
                         content: Text(
                           shown
-                              ? 'Reward earned! NetWatch Pro unlocked.'
+                              ? 'Reward earned! NetWatch Pro is active for 24 hours.'
                               : 'Ad is loading, please try again in a moment.',
                         ),
                       ),
@@ -190,11 +210,11 @@ class ProUpgradeScreen extends ConsumerWidget {
                   }
                 },
                 icon: const Icon(Icons.play_circle_filled_rounded),
-                label: const Text('Watch Video Ad to Unlock Pro Free'),
+                label: const Text('Watch Video Ad — Unlock 24h Pro Free'),
               ),
               const SizedBox(height: 10),
               Text(
-                'Free to unlock via a short sponsored video · No payment required.',
+                'Valid for 24 hours per video · Ads resume automatically after 24 hours · No payment required.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
