@@ -1,7 +1,7 @@
 name: netwatch_speedmonitor
 description: "NetWatch: Live Speed & Data — Multi-platform real-time network speed monitor, speed test engine, and data usage tracker for Android, iOS, and Web."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
